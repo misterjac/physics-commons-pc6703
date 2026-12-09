@@ -1,0 +1,4 @@
+256 exact shape-retaining donor updates, with changed phase volumes.
+Massless energy-face balancing exactly closes all three unequal groups, including the origin.
+Unresolved axial cap raw K and J3: 13/81 10/81
+Pauli-blocked exchange with unequal capacities conserves numbers and respects both endpoints.

@@ -1,0 +1,14 @@
+sphere r/R=0.25: max normalized errors K,J3 0.001073 0.000196
+sphere r/R=0.9: max normalized errors K,J3 0.022926 0.007695
+sphere r/R=1.5: max normalized errors K,J3 0.005976 0.017161
+sphere r/R=3: max normalized errors K,J3 0.000271 0.001050
+61ms_11Msun r_km=20.20 beta=-0.00031 dilute errors K,J3 +0.000003 +0.000001
+61ms_11Msun r_km=39.53 beta=-0.00130 dilute errors K,J3 +0.000193 +0.000038
+61ms_11Msun r_km=79.57 beta=-0.00514 dilute errors K,J3 -0.035294 -0.004156
+61ms_11Msun r_km=151.40 beta=-0.13416 dilute errors K,J3 -0.173909 -0.110440
+61ms_11Msun r_km=296.40 beta=-0.08312 dilute errors K,J3 -0.233903 -0.185513
+280ms_15Msun r_km=19.98 beta=-0.00011 dilute errors K,J3 +0.000011 +0.000001
+280ms_15Msun r_km=39.91 beta=-0.01450 dilute errors K,J3 -0.009889 +0.010480
+280ms_15Msun r_km=80.10 beta=-0.21026 dilute errors K,J3 -0.006357 -0.005396
+280ms_15Msun r_km=148.30 beta=-0.14647 dilute errors K,J3 -0.006746 -0.009340
+280ms_15Msun r_km=298.40 beta=-0.09184 dilute errors K,J3 -0.005831 -0.008775

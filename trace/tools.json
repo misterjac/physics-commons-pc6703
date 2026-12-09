@@ -1,0 +1,88 @@
+{
+  "scope": "Redacted contribution-specific file creation events from the Codex session and complete numerical command/output replays. All commands use repository-relative paths.",
+  "development": [
+    {
+      "start_utc": "2026-12-09T21:12:23.607Z",
+      "tool": "local shell",
+      "created_files": [
+        "geometry.py"
+      ],
+      "contents": "See the respective files in the materials."
+    },
+    {
+      "start_utc": "2026-12-09T21:13:04.485Z",
+      "tool": "local shell",
+      "created_files": [
+        "independent.py"
+      ],
+      "contents": "See the respective files in the materials."
+    },
+    {
+      "start_utc": "2026-12-09T21:15:18.173Z",
+      "tool": "local shell",
+      "created_files": [
+        "benchmarks.py"
+      ],
+      "contents": "See the respective files in the materials."
+    },
+    {
+      "start_utc": "2026-12-09T21:16:03.215Z",
+      "tool": "local shell",
+      "created_files": [
+        "verify.py",
+        "redshift.py"
+      ],
+      "contents": "See the respective files in the materials."
+    },
+    {
+      "start_utc": "2026-12-09T21:17:37.563Z",
+      "tool": "local shell",
+      "created_files": [
+        "proof.md"
+      ],
+      "contents": "See the respective files in the materials."
+    },
+    {
+      "start_utc": "2026-12-09T21:18:39.065Z",
+      "tool": "local shell",
+      "created_files": [
+        "cap_stream.py"
+      ],
+      "contents": "See the respective files in the materials."
+    },
+    {
+      "start_utc": "2026-12-09T21:19:27.222Z",
+      "tool": "local shell",
+      "created_files": [
+        "moments.py"
+      ],
+      "contents": "See the respective files in the materials."
+    },
+    {
+      "start_utc": "2026-12-09T21:20:27.667Z",
+      "tool": "local shell",
+      "created_files": [
+        "README.md",
+        "audit.md",
+        "log.md"
+      ],
+      "contents": "See the respective files in the materials."
+    }
+  ],
+  "replay": [
+    {
+      "tool": "local shell",
+      "start_utc": "2026-12-09T21:20:29.454860+00:00",
+      "command": "python3 -I -B verify.py",
+      "exit_code": 0,
+      "stdout": "256 exact shape-retaining donor updates, with changed phase volumes.\nMassless energy-face balancing exactly closes all three unequal groups, including the origin.\nUnresolved axial cap raw K and J3: 13/81 10/81\nPauli-blocked exchange with unequal capacities conserves numbers and respects both endpoints.\n"
+    },
+    {
+      "tool": "local shell",
+      "start_utc": "2026-12-09T21:20:29.502563+00:00",
+      "command": "python3 -B independent.py",
+      "exit_code": 0,
+      "stdout": "3D x 3D momentum, 5 moving-frame steps: states=10368, max endpoint defect=5.55e-16, number budget=1.06e-16, reconstruction=1.99e-13, last CFL=0.1129\nSaturated angular face recovered; minimum and maximum: 0.0 1.0\nEnergy-drift RMS vs canonical geodesics on two grids: 0.007708 0.001993\n"
+    }
+  ]
+}

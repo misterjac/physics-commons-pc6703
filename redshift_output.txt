@@ -1,0 +1,1 @@
+FLRW number-weighted relative L1 energy-group errors for 24, 48, 96 bins: 0.041511 0.021401 0.010900
