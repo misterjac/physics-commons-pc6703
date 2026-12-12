@@ -1,2 +1,2 @@
 Oblique boundary cap outside 24-tile polytope: recovered input area=0.317000000, mix=1.000000000; cut integration verified.
-Mapped and advanced into next tetrad: four-component reconstruction defect=2.50e-15, CFL=0.0426.
+Mapped and advanced into next tetrad: four-component reconstruction defect=1.33e-15, CFL=0.0426.

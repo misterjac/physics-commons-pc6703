@@ -5,3 +5,5 @@
 3. Implemented shared-face upwinding, positive capacity updates, bounded entropy reconstruction and a continuum cap fallback. Added a shape-retaining rule to preserve exact moment input outside finite tile polytopes.
 4. Checked a nonaxial cap, all three spatial and momentum coordinates, open spectral boundaries, angular transport, exact endpoint budgets, unequal-capacity Pauli-blocked exchange and analytic FLRW redshift.
 5. Compared pressure and third moments against a finite-energy radiating sphere and against actual angle and velocity profiles from two Garching stellar simulations. Recorded the limitations of energy-integrated data and the largest failure of the local closure.
+
+12 December 2026. Reproduced the reviewer’s near-saturation failure. Switched to the smaller mass via complementation, stabilized the cap moments, and validated both analytic and integrated witnesses. Repeated the two-step example and added the 0.999 oblique-cap transport regression.

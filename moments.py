@@ -38,10 +38,11 @@ def witness(u,v,angles):
     # Try the entropy solve first. Infeasibility invokes the continuum-domain branch.
     try:
         z=reconstruct(W,u)
-        return z.reshape(angles.shape[:2]),None
+        if np.allclose(W.T@z,u,rtol=0,atol=2e-12):
+            return z.reshape(angles.shape[:2]),None
     except OutsideTileDomain:
-        cap=from_moments(u,v)
-        return None,cap
+        pass
+    return None,from_moments(u,v)
 
 
 def donor(u,v,vn,angles,third):
@@ -55,6 +56,9 @@ def donor(u,v,vn,angles,third):
     old=angles@np.r_[1,v]
     capold=tiles@np.r_[1,v]
     capnew=tiles@np.r_[1,vn]
+    recovered=(off*old+scale*capold).sum(axis=(0,1))/(4*np.pi)
+    if not np.allclose(recovered,u,rtol=0,atol=2e-10):
+        raise ValueError("Cut-tile integration misses the requested moments")
     p=np.clip(off+scale*capold[...,0]/old[...,0],0,1)
     q=np.clip(off+scale*capnew[...,0]/whole[...,0],0,1)
     factor=np.ones_like(p)
@@ -108,3 +112,32 @@ if __name__=="__main__":
     second,_,_,n2,_,_=advance(t+.025,.025,first,shape,edges,.2,.3)
     assert np.min(second[...,0])>0 and np.max(second[...,0])<1
     print(f"Only four persistent components: 2 steps, cap fallbacks {ncap},{n2}; computed all 9 pressure and 27 third entries per group.")
+
+    # Construct the almost full cap independently by subtracting a small hole.
+    key=(0,0,0,0)
+    local_v=v[0,0,0]
+    hole=cap_matrix(.001,-e)
+    u[key]=base[0,0,0]-hole@np.r_[1,local_v]
+    off,scale,h,axis=from_moments(u[key],local_v)
+    recovered=off*base[0,0,0]+scale*(cap_matrix(h,axis)@np.r_[1,local_v])
+    defect=np.max(abs(recovered-u[key]))
+    assert defect<2e-12 and abs(h-.999)<2e-12 and np.linalg.norm(axis-e)<2e-10
+    updated,K,Q,ncap,net,cfl=advance(t,.025,u,shape,edges,.2,.3)
+    assert ncap==1 and 0<cfl<=1 and np.all(np.isfinite(updated))
+    assert np.allclose(K[key],np.eye(3)/3-hole[1:,1:],rtol=0,atol=2e-12)
+    assert np.allclose(np.einsum('iij->j',Q[key]),.999*.001*e,rtol=0,atol=2e-12)
+    angles=angular_integrals(*shape[-2:])
+    old,new,_,_=fluxes(t,.025,shape,edges,angles)
+    def number(state,weights):
+        capacity=weights[...,0].sum(axis=(3,4))
+        return np.sum(state[...,0]*capacity[...,None]*np.diff(edges**3)/3)
+    initial=number(u,old)
+    error=abs(number(updated,new)-initial+net)/initial
+    assert error<2e-12
+    next_v=background(t+.025,xyz)[3]
+    for cell in np.ndindex(updated.shape[:-1]):
+        z,cap=witness(updated[cell],next_v[cell[:3]],angles)
+        if cap is None:
+            assert z.min()>=-2e-12 and z.max()<=1+2e-12
+    print(f"Area 0.999, axis (2,-3,4)/sqrt(29): CFL={cfl:.4f}, "
+          f"max four-moment defect={defect:.2e}, relative number error={error:.2e}.")

@@ -8,8 +8,8 @@ from geometry import grid_points,background,angular_integrals,fluxes,step
 
 def cap_matrix(h,direction):
     e=direction
-    axial=(1-(1-2*h)**3)/6
-    tangent=(h-axial)/2
+    tangent=h*h*(1-2*h/3)
+    axial=h-2*tangent
     mat=np.empty((4,4))
     mat[0,0]=h
     mat[0,1:]=mat[1:,0]=h*(1-h)*e
@@ -18,12 +18,30 @@ def cap_matrix(h,direction):
 
 
 def from_moments(u,v):
+    """Reconstruct the smaller of the occupied and vacant distributions."""
+    full=np.r_[1.,v/3]
+    if not np.all(np.isfinite(u)) or not 0 <= u[0] <= 1:
+        raise ValueError("Invalid observer moments")
+    if u[0] > .5:
+        off,scale,h,e=_small_mass_cap(full-u,v)
+        off, h, e = 1-off-scale, 1-h, -e
+    else:
+        off,scale,h,e=_small_mass_cap(u,v)
+    recovered=off*full+scale*(cap_matrix(h,e)@np.r_[1.,v])
+    if not np.allclose(recovered,u,rtol=0,atol=2e-12):
+        raise ValueError("Continuum witness misses at least one of the four requested moments")
+    return off,scale,h,e
+
+
+def _small_mass_cap(u,v):
     # Numerical ray-ball construction of Titov (#373). Maxima in h are polynomial extrema.
     m,j=u[0],u[1:]
     center=m*v/3
     r=np.linalg.norm(j-center)
     if r<1e-14:
         return m,0.,.5,np.array([0.,0.,1.])
+    if m == 0:
+        raise ValueError("Zero occupation requires zero flux")
     ray=(j-center)/r
     B=Poly([0,0,1,-2/3])
     C=Poly([m,-2*m,1])
@@ -32,9 +50,14 @@ def from_moments(u,v):
         poly=sum((x[k]-B*v[k])**2 for k in range(3))-C*C
         roots=poly.deriv().roots()
         points=[0.,1.]+[z.real for z in roots if abs(z.imag)<1e-9 and 0<z.real<1]
-        h=max(points,key=poly)
-        return poly(h),h
-    left,right=0.,3.
+        # Select the largest squared excess, evaluating the difference
+        # in factored form instead of the expanded polynomial.
+        def squared_excess(h):
+            length=np.linalg.norm(x-B(h)*v)
+            return (length-C(h))*(length+C(h))
+        h=max(points,key=squared_excess)
+        return squared_excess(h),h
+    left,right=0.,2*m
     for _ in range(55):
         mid=(left+right)/2
         if excess(mid)[0]<=0:
@@ -43,12 +66,15 @@ def from_moments(u,v):
             right=mid
     h=excess(left)[1]
     normal=(center+left*ray-B(h)*v)/C(h)
-    lam=r/left
-    assert lam<=1+3e-12
-    return (1-min(lam,1))*m,min(lam,1),h,normal/np.linalg.norm(normal)
+    if left <= 0 or r > left+2e-12:
+        raise ValueError("Flux outside the continuum moment domain")
+    lam=min(r/left,1.)
+    return (1-lam)*m,lam,h,normal/np.linalg.norm(normal)
 
 
 def cap_tiles(nmu,nphi,h,e):
+    if h > .5:
+        return angular_integrals(nmu,nphi)-cap_tiles(nmu,nphi,1-h,-e)
     t=1-2*h
     phase=np.arctan2(e[1],e[0])
     amp=np.hypot(e[0],e[1])
