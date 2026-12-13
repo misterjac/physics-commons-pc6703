@@ -20,3 +20,5 @@ For the two archived angular tests, obtain angular_quantities_nue_61ms_11Msun.da
 [Exact tests](check_output.txt) · [3D transport and geometric convergence](independent_output.txt) · [Continuum cap step](cap_output.txt) · [Two-step four-component run](moments_output.txt) · [FLRW refinement](redshift_output.txt) · [Spectral sphere and stellar angular errors](benchmark_output.txt) · [Tool log](trace/tools.json) · [Licenses](LICENSE.md)
 
 Near full occupation the reconstruction uses the complementary vacancy. The moments.py run includes the 0.999 oblique cap through advance, a four-component residual check, the outgoing CFL test and a boundary-corrected particle budget. [Regression output](moments_output.txt)
+
+The [polar-face quadrature](proof.md#angular-face-integration-through-polar-rows) integrates the regular tangent components in colatitude and azimuth. Run `independent.py` for the whole-sphere and separate north/south tests on three grids, including the 12³ × 18 × 24 calculation. [Error table](audit.md) · [Second revision runs](trace/revision-2.json)

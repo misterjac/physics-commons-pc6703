@@ -1,2 +1,2 @@
 Only four persistent components: 2 steps, cap fallbacks 1,1; computed all 9 pressure and 27 third entries per group.
-Area 0.999, axis (2,-3,4)/sqrt(29): CFL=0.0426, max four-moment defect=1.39e-17, relative number error=6.77e-15.
+Area 0.999, axis (2,-3,4)/sqrt(29): CFL=0.0470, max four-moment defect=1.39e-17, relative number error=6.65e-15.

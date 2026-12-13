@@ -2,7 +2,7 @@
 import numpy as np
 from scipy.special import expit
 from scipy.optimize import linprog
-from geometry import angular_integrals,grid_points,fluxes,weights,step,rates
+from geometry import angular_integrals,grid_points,fluxes,weights,step
 
 
 class OutsideTileDomain(ValueError):
@@ -95,22 +95,62 @@ def test_transport():
     print("Saturated angular face recovered; minimum and maximum:",round(witness.min(),7),round(witness.max(),7))
 
 
+def hamiltonian_drift(t,x,mu,phi):
+    """Directional derivative of comoving energy in canonical (x,p), no angular rates."""
+    from geometry import background,momentum,ham
+    p=momentum(t,x,mu,phi)
+    def energy(time,position,mom):
+        scale,_,_,v,g=background(time,position)
+        q=mom/scale
+        return g*(np.linalg.norm(q,axis=-1)-(v*q).sum(axis=-1))
+    assert np.max(abs(energy(t,x,p)-1))<3e-15
+    h=2e-5
+    velocity=np.empty_like(x)
+    force=np.empty_like(p)
+    for i,offset in enumerate(h*np.eye(3)):
+        velocity[...,i]=(ham(t,x,p+offset)-ham(t,x,p-offset))/(2*h)
+        force[...,i]=(ham(t,x-offset,p)-ham(t,x+offset,p))/(2*h)
+    return (energy(t+h,x+h*velocity,p+h*force)-
+            energy(t-h,x-h*velocity,p-h*force))/(2*h)
+
+
 def test_energy_connection():
-    # Compare independently evaluated geodesic energy drift with the conservative divergence reconstruction.
+    # The reference is evaluated at cell centres. No angular rows are removed.
+    t,dt=.12,.001
+    edges=np.array([.5,1.])
     results=[]
-    for shape in [(4,4,4,6,8),(8,8,8,12,16)]:
+    for n in (1,2,3):
+        shape=(4*n,4*n,4*n,6*n,8*n)
         angles=angular_integrals(*shape[-2:])
-        edges=np.array([.5,1.])
-        t,dt=.12,.001
-        old,new,_,ef=fluxes(t,dt,shape,edges,angles)
-        x,mu,phi=grid_points(shape)
-        _,_,move=rates(t+dt/2,x,mu,phi)
+        old,new,faces,ef=fluxes(t,dt,shape,edges,angles)
+        # Shared faces, including the periodic seam and the pole (zero normal flux).
+        assert np.all(faces[3][...,0,:,:]==0)
         actual=ef[...,-1]/(dt*(old[...,0]+new[...,0])/2)
-        # Compare away from the polar chart's two end cells on each grid.
-        mask=np.abs(mu)<.7
-        results.append(np.sqrt(np.mean((actual[mask]-move[...,0][mask])**2)))
-    assert results[1]<.5*results[0]
-    print("Energy-drift RMS vs canonical geodesics on two grids:",*(f"{v:.6f}" for v in results))
+        del old,new,faces,ef
+        x,mu,phi=grid_points(shape)
+        reference=hamiltonian_drift(t+dt/2,x,mu,phi)
+        err=actual-reference
+        def rms(a):
+            return np.sqrt(np.mean(a*a))
+        south,north=err[...,0,:],err[...,-1,:]
+        polar=err[...,[0,-1],:]
+        row=(rms(err),rms(polar),rms(south),rms(north),np.max(abs(polar)))
+        results.append(row)
+        print(shape, "all / polar / south / north RMS, polar max:",
+              *(f"{v:.8f}" for v in row),flush=True)
+        if n==1:
+            # Verify transformed phi-face quadrature against a higher order
+            # reference for both polar rings, including the periodic seam.
+            from geometry import angular_face_average
+            xf,m,p=grid_points(shape,4)
+            args=t+dt/2,xf,m,p,4,*shape[-2:]
+            diff=np.max(abs(angular_face_average(*args)-angular_face_average(*args,order=16)))
+            print(f"Max phi-face average difference, 6 vs 16 Gauss nodes: {diff:.3e}")
+            assert diff<1e-8
+        del x,mu,phi,actual,reference,err
+    assert np.all(np.diff(results,axis=0)<0)
+    assert results[1][0]<.004 and results[1][1]<.007
+    assert results[-1][0]<.002 and results[-1][1]<.005
 
 
 if __name__=="__main__":

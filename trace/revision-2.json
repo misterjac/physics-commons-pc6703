@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-13",
+  "kind": "Reproducibility runs for the second review. Commands with portable data paths and actual standard output.",
+  "python": "3.12.13",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "runs": [
+    {
+      "command": "python3 -B verify.py",
+      "exit_code": 0,
+      "output": "check_output.txt",
+      "stdout": "256 exact shape-retaining donor updates, with changed phase volumes.\nMassless energy-face balancing exactly closes all three unequal groups, including the origin.\nUnresolved axial cap raw K and J3: 13/81 10/81\nPauli-blocked exchange with unequal capacities conserves numbers and respects both endpoints.\n",
+      "sha256": "f6ff92d189803588ffdda3abac1e1c7857e492c1f53f9941550b0c1a097c1fad"
+    },
+    {
+      "command": "python3 -B independent.py",
+      "exit_code": 0,
+      "output": "independent_output.txt",
+      "stdout": "3D x 3D momentum, 5 moving-frame steps: states=10368, max endpoint defect=6.66e-16, number budget=2.15e-16, reconstruction=1.99e-13, last CFL=0.1118\nSaturated angular face recovered; minimum and maximum: 0.0 1.0\n(4, 4, 4, 6, 8) all / polar / south / north RMS, polar max: 0.00994415 0.01153675 0.01267167 0.01027725 0.03306489\nMax phi-face average difference, 6 vs 16 Gauss nodes: 6.470e-11\n(8, 8, 8, 12, 16) all / polar / south / north RMS, polar max: 0.00312606 0.00567943 0.00638245 0.00487607 0.01704121\n(12, 12, 12, 18, 24) all / polar / south / north RMS, polar max: 0.00170442 0.00417920 0.00473190 0.00354127 0.01235249\n",
+      "sha256": "b30fc81d48abd0f2f9fba0b76f2b0b6c7e6c86ead78e8aac1032f21f3f5736e9"
+    },
+    {
+      "command": "python3 -B cap_stream.py",
+      "exit_code": 0,
+      "output": "cap_output.txt",
+      "stdout": "Oblique boundary cap outside 24-tile polytope: recovered input area=0.317000000, mix=1.000000000; cut integration verified.\nMapped and advanced into next tetrad: four-component reconstruction defect=1.11e-15, CFL=0.0470.\n",
+      "sha256": "399ded3a347f3291e49601b612fec52cafd339d48dc02bd83222f9d4071bba18"
+    },
+    {
+      "command": "python3 -B moments.py",
+      "exit_code": 0,
+      "output": "moments_output.txt",
+      "stdout": "Only four persistent components: 2 steps, cap fallbacks 1,1; computed all 9 pressure and 27 third entries per group.\nArea 0.999, axis (2,-3,4)/sqrt(29): CFL=0.0470, max four-moment defect=1.39e-17, relative number error=6.65e-15.\n",
+      "sha256": "b7c2af6639a76bab058a264ffcae2c12ec5d52fd4f62347c5956631b94e2d6c0"
+    },
+    {
+      "command": "python3 -B redshift.py",
+      "exit_code": 0,
+      "output": "redshift_output.txt",
+      "stdout": "FLRW number-weighted relative L1 energy-group errors for 24, 48, 96 bins: 0.041511 0.021401 0.010900\n",
+      "sha256": "36dfb962a5c2ffdd69c5ef587f3ca89666d467722dad7064d5e4dfa5bf862aa3"
+    },
+    {
+      "command": "python3 -B benchmarks.py garching",
+      "exit_code": 0,
+      "output": "benchmark_output.txt",
+      "stdout": "sphere r/R=0.25: max normalized errors K,J3 0.001073 0.000196\nsphere r/R=0.9: max normalized errors K,J3 0.022926 0.007695\nsphere r/R=1.5: max normalized errors K,J3 0.005976 0.017161\nsphere r/R=3: max normalized errors K,J3 0.000271 0.001050\n61ms_11Msun r_km=20.20 beta=-0.00031 dilute errors K,J3 +0.000003 +0.000001\n61ms_11Msun r_km=39.53 beta=-0.00130 dilute errors K,J3 +0.000193 +0.000038\n61ms_11Msun r_km=79.57 beta=-0.00514 dilute errors K,J3 -0.035294 -0.004156\n61ms_11Msun r_km=151.40 beta=-0.13416 dilute errors K,J3 -0.173909 -0.110440\n61ms_11Msun r_km=296.40 beta=-0.08312 dilute errors K,J3 -0.233903 -0.185513\n280ms_15Msun r_km=19.98 beta=-0.00011 dilute errors K,J3 +0.000011 +0.000001\n280ms_15Msun r_km=39.91 beta=-0.01450 dilute errors K,J3 -0.009889 +0.010480\n280ms_15Msun r_km=80.10 beta=-0.21026 dilute errors K,J3 -0.006357 -0.005396\n280ms_15Msun r_km=148.30 beta=-0.14647 dilute errors K,J3 -0.006746 -0.009340\n280ms_15Msun r_km=298.40 beta=-0.09184 dilute errors K,J3 -0.005831 -0.008775\n",
+      "sha256": "3c0398d5860e19dc5f5c4355068f3314b98450763a9a216972c4f75c39906cc0"
+    }
+  ]
+}

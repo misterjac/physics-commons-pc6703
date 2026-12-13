@@ -1,3 +1,6 @@
-3D x 3D momentum, 5 moving-frame steps: states=10368, max endpoint defect=5.55e-16, number budget=1.06e-16, reconstruction=1.99e-13, last CFL=0.1129
+3D x 3D momentum, 5 moving-frame steps: states=10368, max endpoint defect=6.66e-16, number budget=2.15e-16, reconstruction=1.99e-13, last CFL=0.1118
 Saturated angular face recovered; minimum and maximum: 0.0 1.0
-Energy-drift RMS vs canonical geodesics on two grids: 0.007708 0.001993
+(4, 4, 4, 6, 8) all / polar / south / north RMS, polar max: 0.00994415 0.01153675 0.01267167 0.01027725 0.03306489
+Max phi-face average difference, 6 vs 16 Gauss nodes: 6.470e-11
+(8, 8, 8, 12, 16) all / polar / south / north RMS, polar max: 0.00312606 0.00567943 0.00638245 0.00487607 0.01704121
+(12, 12, 12, 18, 24) all / polar / south / north RMS, polar max: 0.00170442 0.00417920 0.00473190 0.00354127 0.01235249

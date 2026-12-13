@@ -30,7 +30,8 @@ def ham(t,x,p):
     return lapse*np.linalg.norm(p/scale,axis=-1)-(p*shift).sum(axis=-1)
 
 
-def rates(t,x,mu,phi):
+def tangent_rates(t,x,mu,phi):
+    """Return D, X and (a, theta_dot, sin(theta)*phi_dot) in a regular frame."""
     s,lapse,shift,v,g=background(t,x)
     p=momentum(t,x,mu,phi)
     speed=lapse[...,None]*p/s**2/np.linalg.norm(p/s,axis=-1)[...,None]-shift
@@ -40,12 +41,53 @@ def rates(t,x,mu,phi):
         off=eps*np.eye(3)[i]
         rhs[...,i]-=(ham(t,x+off,p)-ham(t,x-off,p))/(2*eps)
         rhs-=speed[...,i,None]*(momentum(t,x+off,mu,phi)-momentum(t,x-off,mu,phi))/(2*eps)
-    pm=(momentum(t,x,mu+eps,phi)-momentum(t,x,mu-eps,phi))/(2*eps)
-    pp=(momentum(t,x,mu,phi+eps)-momentum(t,x,mu,phi-eps))/(2*eps)
-    mat=np.stack((p,pm,pp),axis=-1)
+    sine=np.sqrt((1-mu)*(1+mu))
+    et=np.stack((mu*np.cos(phi),mu*np.sin(phi),-sine),axis=-1)
+    ep=np.stack((-np.sin(phi),np.cos(phi),np.zeros_like(phi)),axis=-1)
+    def boosted(u):
+        return s*(u+(g*g/(1+g)*(u*v).sum(axis=-1))[...,None]*v)
+    mat=np.stack((p,boosted(et),boosted(ep)),axis=-1)
     move=np.linalg.solve(mat,rhs[...,None])[...,0]
     density=s.prod(axis=-1)*g*(1+(v*direction(mu,phi)).sum(axis=-1))
     return density,speed,move
+
+
+def rates(t,x,mu,phi):
+    """Chart rates at interior points only."""
+    density,speed,move=tangent_rates(t,x,mu,phi)
+    sine=np.sqrt((1-mu)*(1+mu))
+    if np.any(sine==0):
+        raise ValueError("The pole has no azimuthal coordinate rate")
+    move[...,1]*=-sine
+    move[...,2]/=sine
+    return density,speed,move
+
+
+def angular_face_average(t,x,mu,phi,i,nmu,nphi,order=6):
+    """Average normal D*velocity over the transverse angular coordinate."""
+    from numpy.polynomial.legendre import leggauss
+    nodes,weights=leggauss(order)
+    result=np.zeros_like(mu)
+    if i==4:
+        # Integral in dmu, from lower to upper mu. Changing to colatitude
+        # cancels the 1/sin(theta) in phi_dot before any division occurs.
+        edges=np.arccos(np.linspace(-1.,1.,nmu+1))
+        mid=((edges[1:]+edges[:-1])/2)[:,None]
+        half=((edges[:-1]-edges[1:])/2)[:,None]
+        for node,w in zip(nodes,weights):
+            m=np.broadcast_to(np.cos(mid+node*half),mu.shape)
+            den,_,move=tangent_rates(t,x,m,phi)
+            result+=w*den*move[...,2]
+        return result*(half*nmu/2)
+    if i!=3:
+        raise ValueError("Expected an angular face")
+    # Integrate the companion mu flux over its full phi arc as well.
+    # At either pole mu_dot vanishes, independently of the tangent frame.
+    sine=np.sqrt((1-mu)*(1+mu))
+    for node,w in zip(nodes,weights):
+        den,_,move=tangent_rates(t,x,mu,phi+node*np.pi/nphi)
+        result-=w*den*move[...,1]
+    return result*(sine/2)
 
 
 def grid_points(shape,face=None):
@@ -86,12 +128,12 @@ def fluxes(t,dt,shape,edges,angles):
     geom=[]
     for i in range(5):
         x,mu,phi=grid_points(shape,i)
-        # The pole is a zero-area normal-velocity face. Avoid evaluating its singular chart.
-        active=abs(mu)<1
-        safe=np.where(active,mu,0.)
-        den,speed,move=rates(t+dt/2,x,safe,phi)
-        vel=speed[...,i] if i<3 else move[...,i-2]
-        geom.append(np.where(active,den*vel,0.)*(dx.prod()/dx[i])*dt)
+        if i<3:
+            den,speed,_=tangent_rates(t+dt/2,x,mu,phi)
+            avg=den*speed[...,i]
+        else:
+            avg=angular_face_average(t+dt/2,x,mu,phi,i,*shape[-2:])
+        geom.append(avg*(dx.prod()/dx[i])*dt)
     w0,w1=weights(t,shape,angles),weights(t+dt,shape,angles)
     div=sum(np.roll(f,-1,axis=i)-f for i,f in enumerate(geom))
     energy=-(w1[...,0]-w0[...,0]+div)/3
